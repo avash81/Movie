@@ -1,0 +1,133 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - displayName: string (required)
+    //   - email: string (required, format: email)
+    //   - photoURL: string (optional, format: uri)
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: users/{userId}/watchlist
+    // Document ID: {movieId}
+    // Fields:
+    //   - movieId: number (required)
+    //   - title: string (required)
+    //   - posterPath: string (required)
+    //   - addedAt: timestamp (required)
+    //   - userId: string (required, must match parent userId)
+    //
+    // Collection: reviews
+    // Document ID: {reviewId}
+    // Fields:
+    //   - movieId: number (required)
+    //   - movieTitle: string (required)
+    //   - userId: string (required, must match request.auth.uid)
+    //   - userName: string (required)
+    //   - userPhoto: string (optional)
+    //   - rating: number (required, 1-10)
+    //   - comment: string (required, max 1000 chars)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "avash.work.np@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Domain Validators
+    
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['displayName', 'email', 'photoURL', 'createdAt', 'role']) &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() < 100 &&
+             isValidEmail(data.email) &&
+             (data.photoURL == null || isValidUrl(data.photoURL)) &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidWatchlistItem(data, userId) {
+      return hasOnlyAllowedFields(['movieId', 'title', 'posterPath', 'addedAt', 'userId']) &&
+             data.movieId is number &&
+             data.title is string && data.title.size() > 0 &&
+             data.posterPath is string &&
+             data.addedAt is timestamp &&
+             data.userId == userId;
+    }
+
+    function isValidReview(data) {
+      return hasOnlyAllowedFields(['movieId', 'movieTitle', 'userId', 'userName', 'userPhoto', 'rating', 'comment', 'createdAt']) &&
+             data.movieId is number &&
+             data.movieTitle is string && data.movieTitle.size() > 0 &&
+             data.userId == request.auth.uid &&
+             data.userName is string && data.userName.size() > 0 &&
+             (data.userPhoto == null || isValidUrl(data.userPhoto)) &&
+             data.rating is number && data.rating >= 1 && data.rating <= 10 &&
+             data.comment is string && data.comment.size() > 0 && data.comment.size() <= 1000 &&
+             data.createdAt is timestamp;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+      
+      // Watchlist subcollection
+      match /watchlist/{movieId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidWatchlistItem(request.resource.data, userId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Reviews
+    match /reviews/{reviewId} {
+      allow read: if true; // Publicly readable reviews
+      allow create: if isAuthenticated() && isValidReview(request.resource.data);
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.userId && isValidReview(request.resource.data);
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+    }
+
+    // Custom Movies (Admin only write)
+    match /custom_movies/{movieId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

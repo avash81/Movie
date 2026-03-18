@@ -1,0 +1,5 @@
+{
+  "name": "MovieVerse",
+  "description": "A comprehensive movie discovery and tracking application. Explore movies, view details, and manage your watchlist.",
+  "requestFramePermissions": []
+}
