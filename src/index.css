@@ -4,3 +4,206 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ── MOVIE DETAIL PAGE RESPONSIVE ── */
+
+.movie-detail-grid {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 64px;
+  align-items: start;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.movie-detail-left {
+  position: sticky;
+  top: 100px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* TABLET — 768px to 1200px */
+@media (max-width: 1200px) {
+  .movie-detail-grid {
+    grid-template-columns: 300px 1fr;
+    gap: 32px;
+    padding: 20px;
+  }
+}
+
+/* MOBILE — below 768px: STACK VERTICALLY */
+@media (max-width: 768px) {
+  .movie-detail-grid {
+    grid-template-columns: 1fr;  /* single column */
+    gap: 24px;
+    padding: 16px;
+  }
+
+  .movie-detail-left {
+    position: static;            /* no sticky on mobile */
+    display: grid;
+    grid-template-columns: 160px 1fr; /* poster left, info right */
+    gap: 20px;
+    align-items: start;
+  }
+
+  .movie-poster-wrapper {
+    grid-row: 1 / 6;            /* poster spans multiple rows */
+  }
+
+  .movie-detail-left .quick-info-card {
+    display: none;              /* hide on mobile (shown inline in right) */
+  }
+}
+
+/* VERY SMALL MOBILE — below 480px */
+@media (max-width: 480px) {
+  .movie-detail-left {
+    grid-template-columns: 140px 1fr;
+    gap: 12px;
+  }
+
+  .movie-detail-grid {
+    padding: 12px;
+  }
+}
+
+/* ── SCREENSHOTS GRID RESPONSIVE ── */
+.screenshots-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .screenshots-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .screenshots-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .screenshots-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── CAST SCROLL — fix overflow ── */
+.cast-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.2) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cast-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.cast-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+}
+
+/* ── NAVBAR RESPONSIVE ── */
+@media (max-width: 768px) {
+  .navbar-links {
+    display: none;             /* hide nav links on mobile */
+  }
+
+  .navbar-hamburger {
+    display: block !important;             /* show hamburger */
+  }
+
+  .search-bar {
+    width: 140px;              /* smaller search on mobile */
+  }
+}
+
+/* ── MOVIE CARDS GRID ── */
+.movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 24px;
+  padding: 0;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .movies-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .movies-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+/* ── SHIMMER ANIMATION ── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ── PAGE TRANSITION ── */
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageIn 0.25s ease-out forwards;
+}
+
+/* Movie card hover — gives click feedback */
+.movie-card {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.movie-card:hover {
+  transform: scale(1.03) translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.movie-card:active {
+  transform: scale(0.98);  /* press effect */
+}
+
+/* Button press feedback */
+button {
+  transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
+button:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}

@@ -7,7 +7,12 @@ const api = axios.create({
 export const movieService = {
   getTrending: () => api.get('/movies/search?query=trending'),
   getPopular: () => api.get('/movies/search?query=popular'),
-  searchMovies: (query: string) => api.get(`/movies/search?query=${query}`),
+  searchMovies: (query: string, genre?: string, year?: string) => {
+    let url = `/movies/search?query=${query}`;
+    if (genre) url += `&genre=${genre}`;
+    if (year) url += `&year=${year}`;
+    return api.get(url);
+  },
   getMovieDetails: (source: string, id: string) => api.get(`/movies/${source}/${id}`),
   getTrailer: (title: string) => api.get(`/trailers/${encodeURIComponent(title)}`),
 };

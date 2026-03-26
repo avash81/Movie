@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Settings as SettingsIcon, Bell, Lock, Eye, Trash2, Shield, User } from 'lucide-react';
+import { Settings as SettingsIcon, Bell, Lock, Eye, Trash2, Shield, User, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { auth, updateProfile } from '../firebase';
+import Navbar from './Navbar';
+import Footer from './Footer';
+
+import { Link } from 'react-router-dom';
 
 const Settings = () => {
   const [displayName, setDisplayName] = useState(auth.currentUser?.displayName || '');
@@ -34,20 +38,38 @@ const Settings = () => {
 
   if (!auth.currentUser) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 pt-24 pb-12">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+      <div className="min-h-screen bg-zinc-950 text-zinc-100">
+        <Navbar />
+        <main className="max-w-4xl mx-auto px-4 pt-24 pb-12 text-center">
+          <div className="mb-8 text-left">
+            <Link to="/" className="inline-flex items-center gap-2 text-zinc-500 hover:text-emerald-500 transition-colors group">
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              Back to Home
+            </Link>
+          </div>
           <h1 className="text-4xl font-bold mb-8">Settings</h1>
           <div className="bg-zinc-900/50 border border-white/5 rounded-3xl p-12">
             <p className="text-zinc-500 text-lg mb-6">Please sign in to manage your settings.</p>
+            <Link to="/auth" className="bg-emerald-600 text-white px-8 py-3 rounded-full font-bold hover:bg-emerald-500 transition-all inline-block">
+              Sign In
+            </Link>
           </div>
-        </div>
+        </main>
+        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 pt-24 pb-12">
-      <div className="max-w-4xl mx-auto px-4">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      <Navbar />
+      <main className="max-w-4xl mx-auto px-4 pt-24 pb-12">
+        <div className="mb-8">
+          <Link to="/" className="inline-flex items-center gap-2 text-zinc-500 hover:text-emerald-500 transition-colors group">
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+            Back to Home
+          </Link>
+        </div>
         <h1 className="text-4xl font-bold mb-8 flex items-center gap-3">
           <SettingsIcon className="w-8 h-8 text-emerald-500" />
           Settings
@@ -71,7 +93,7 @@ const Settings = () => {
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full bg-zinc-950/50 border border-white/10 rounded-2xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+                    className="w-full bg-zinc-950/50 border border-white/10 rounded-2xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all text-white"
                   />
                 </div>
                 <div>
@@ -80,7 +102,7 @@ const Settings = () => {
                     type="email"
                     value={email}
                     disabled
-                    className="w-full bg-zinc-950/50 border border-white/10 rounded-2xl py-3 px-4 opacity-50 cursor-not-allowed"
+                    className="w-full bg-zinc-950/50 border border-white/10 rounded-2xl py-3 px-4 opacity-50 cursor-not-allowed text-white"
                   />
                 </div>
               </div>
@@ -172,7 +194,8 @@ const Settings = () => {
             </button>
           </motion.div>
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 };

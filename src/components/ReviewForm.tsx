@@ -26,13 +26,13 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ movieId, movieTitle }) => {
     try {
       const reviewRef = doc(collection(db, 'reviews'));
       await setDoc(reviewRef, {
-        movieId,
-        movieTitle,
+        movieId: movieId || 0,
+        movieTitle: movieTitle || 'Unknown Movie',
         userId: auth.currentUser.uid,
         userName: auth.currentUser.displayName || 'Anonymous',
-        userPhoto: auth.currentUser.photoURL,
+        userPhoto: auth.currentUser.photoURL || '',
         rating,
-        comment,
+        comment: comment.trim(),
         createdAt: serverTimestamp()
       });
       
@@ -92,7 +92,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ movieId, movieTitle }) => {
         <div className="relative">
           <textarea
             placeholder="Share your thoughts about this movie..."
-            className="w-full bg-zinc-950/50 border border-white/10 rounded-2xl p-4 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all text-zinc-300"
+            className="w-full bg-zinc-950/50 border border-white/10 rounded-2xl p-4 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all text-white"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             disabled={submitting}

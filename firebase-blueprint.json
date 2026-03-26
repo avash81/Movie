@@ -19,7 +19,9 @@
       "properties": {
         "movieId": { "type": "integer", "description": "The TMDB movie ID." },
         "title": { "type": "string", "description": "The movie title." },
-        "posterPath": { "type": "string", "description": "The movie poster path." },
+        "poster_path": { "type": "string", "description": "The movie poster path." },
+        "vote_average": { "type": "number", "description": "The movie vote average." },
+        "release_date": { "type": "string", "description": "The movie release date." },
         "addedAt": { "type": "string", "format": "date-time", "description": "When the movie was added to the watchlist." },
         "userId": { "type": "string", "description": "The UID of the user who added the movie." }
       },
@@ -40,6 +42,56 @@
         "createdAt": { "type": "string", "format": "date-time", "description": "When the review was created." }
       },
       "required": ["movieId", "movieTitle", "userId", "userName", "rating", "comment", "createdAt"]
+    },
+    "ReviewReply": {
+      "title": "Review Reply",
+      "description": "A reply to a movie review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the replier." },
+        "userName": { "type": "string", "description": "The name of the replier." },
+        "userPhoto": { "type": "string", "description": "The photo of the replier." },
+        "comment": { "type": "string", "description": "The reply text." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the reply was created." }
+      },
+      "required": ["userId", "userName", "comment", "createdAt"]
+    },
+    "CustomMovie": {
+      "title": "Custom Movie",
+      "description": "A custom movie entry with download links and screenshots.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The movie title." },
+        "tmdbId": { "type": "string", "description": "The TMDB ID of the movie." },
+        "quality": { "type": "string", "description": "The quality badge (e.g., HD, 4K)." },
+        "downloadLinks": {
+          "type": "object",
+          "properties": {
+            "480p": { "type": "string", "format": "uri" },
+            "720p": { "type": "string", "format": "uri" },
+            "1080p": { "type": "string", "format": "uri" }
+          }
+        },
+        "screenshots": {
+          "type": "array",
+          "items": { "type": "string", "format": "uri" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["title", "tmdbId", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin User",
+      "description": "Stores admin user information.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["super_admin", "editor"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedAt"]
     }
   },
   "firestore": {
@@ -54,6 +106,18 @@
     "/reviews/{reviewId}": {
       "schema": "Review",
       "description": "Global movie reviews."
+    },
+    "/reviews/{reviewId}/replies/{replyId}": {
+      "schema": "ReviewReply",
+      "description": "Replies to a specific review."
+    },
+    "/custom_movies/{movieId}": {
+      "schema": "CustomMovie",
+      "description": "Custom movie entries."
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "Admin users."
     }
   }
 }

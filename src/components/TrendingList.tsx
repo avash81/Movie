@@ -32,7 +32,7 @@ const TrendingList: React.FC<TrendingListProps> = ({ movies }) => {
                 />
                 <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg flex items-center gap-1 border border-white/10">
                   <Star className="w-3 h-3 text-yellow-400 fill-current" />
-                  <span className="text-[10px] font-bold">{movie.vote_average.toFixed(1)}</span>
+                  <span className="text-[10px] font-bold">{movie.vote_average?.toFixed(1) || 'N/A'}</span>
                 </div>
               </div>
               <h4 className="font-bold text-sm line-clamp-1 group-hover:text-emerald-400 transition-colors">{movie.title}</h4>

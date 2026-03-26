@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Heart } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { auth, db, doc, getDoc, setDoc, deleteDoc, serverTimestamp, OperationType, handleFirestoreError } from '../firebase';
 
 interface WatchlistButtonProps {
@@ -15,10 +16,11 @@ interface WatchlistButtonProps {
 const WatchlistButton: React.FC<WatchlistButtonProps> = ({ movie }) => {
   const [isInWatchlist, setIsInWatchlist] = useState(false);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const checkWatchlist = async () => {
-      if (!auth.currentUser) {
+      if (!auth.currentUser || !movie?.id) {
         setLoading(false);
         return;
       }
@@ -35,12 +37,15 @@ const WatchlistButton: React.FC<WatchlistButtonProps> = ({ movie }) => {
     };
 
     checkWatchlist();
-  }, [movie.id]);
+  }, [movie?.id]);
 
   const toggleWatchlist = async () => {
     if (!auth.currentUser) {
+      navigate('/auth');
       return;
     }
+
+    if (!movie?.id) return;
 
     const watchlistRef = doc(db, 'users', auth.currentUser.uid, 'watchlist', movie.id.toString());
     
@@ -50,11 +55,11 @@ const WatchlistButton: React.FC<WatchlistButtonProps> = ({ movie }) => {
         setIsInWatchlist(false);
       } else {
         await setDoc(watchlistRef, {
-          movieId: movie.id,
-          title: movie.title,
-          poster_path: movie.poster_path,
-          vote_average: movie.vote_average,
-          release_date: movie.release_date,
+          movieId: movie.id || 0,
+          title: movie.title || 'Unknown Title',
+          poster_path: movie.poster_path || '',
+          vote_average: movie.vote_average || 0,
+          release_date: movie.release_date || '',
           addedAt: serverTimestamp(),
           userId: auth.currentUser.uid
         });

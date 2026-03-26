@@ -13,6 +13,8 @@ interface CastListProps {
 }
 
 const CastList: React.FC<CastListProps> = ({ cast }) => {
+  if (!Array.isArray(cast)) return null;
+
   return (
     <div className="mt-12">
       <h3 className="text-2xl font-bold mb-8 flex items-center gap-2">

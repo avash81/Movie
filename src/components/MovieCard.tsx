@@ -13,10 +13,23 @@ interface MovieCardProps {
   };
 }
 
+import { movieService } from '../services/api';
+
 const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
+  const prefetchDetails = () => {
+    // Prefetch movie details to populate cache
+    movieService.getMovieDetails('tmdb', movie.id.toString()).catch(() => {});
+  };
+
+  const getMovieQuality = (id: number) => {
+    const qualities = ['4K', '1080p', '720p'];
+    return qualities[id % qualities.length];
+  };
+
   return (
     <motion.div
       whileHover={{ y: -8 }}
+      onMouseEnter={prefetchDetails}
       className="group relative aspect-[2/3] rounded-xl overflow-hidden cursor-pointer bg-zinc-900"
     >
       <Link to={`/movies/tmdb/${movie.id}`}>
@@ -29,7 +42,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
         />
         <div className="absolute top-2 left-2 z-10 flex flex-col gap-1">
           <span className="bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded shadow-lg uppercase tracking-tighter">
-            {movie.id % 2 === 0 ? '1080p' : '720p'}
+            {getMovieQuality(movie.id)}
           </span>
           <span className="bg-sky-600 text-white text-[9px] font-bold px-2 py-0.5 rounded shadow-lg uppercase tracking-tighter">
             Dual Audio
@@ -44,7 +57,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
         <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
           <div className="flex items-center gap-1 text-yellow-400 mb-1">
             <Star className="w-3 h-3 fill-current" />
-            <span className="text-xs font-bold">{movie.vote_average.toFixed(1)}</span>
+            <span className="text-xs font-bold">{movie.vote_average?.toFixed(1) || 'N/A'}</span>
           </div>
           <h3 className="font-bold text-sm line-clamp-1">{movie.title}</h3>
           <p className="text-[10px] text-zinc-400 uppercase tracking-wider mt-1">

@@ -47,13 +47,24 @@ const UserReviews = () => {
 
   if (!auth.currentUser) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 pt-24 pb-12">
-        <div className="max-w-7xl mx-auto px-4 text-center">
+      <div className="min-h-screen bg-zinc-950 text-zinc-100">
+        <Navbar />
+        <main className="max-w-7xl mx-auto px-4 pt-24 pb-12 text-center">
+          <div className="mb-8 text-left">
+            <Link to="/" className="inline-flex items-center gap-2 text-zinc-500 hover:text-emerald-500 transition-colors group">
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              Back to Home
+            </Link>
+          </div>
           <h1 className="text-4xl font-bold mb-8">My Reviews</h1>
           <div className="bg-zinc-900/50 border border-white/5 rounded-3xl p-12">
             <p className="text-zinc-500 text-lg mb-6">Please sign in to view your reviews.</p>
+            <Link to="/auth" className="bg-emerald-600 text-white px-8 py-3 rounded-full font-bold hover:bg-emerald-500 transition-all inline-block">
+              Sign In
+            </Link>
           </div>
-        </div>
+        </main>
+        <Footer />
       </div>
     );
   }

@@ -50,7 +50,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isAuthenticated() &&
-        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
           (request.auth.token.email == "avash.work.np@gmail.com" && request.auth.token.email_verified == true));
     }
 
@@ -77,10 +77,12 @@ service cloud.firestore {
     }
 
     function isValidWatchlistItem(data, userId) {
-      return hasOnlyAllowedFields(['movieId', 'title', 'posterPath', 'addedAt', 'userId']) &&
+      return hasOnlyAllowedFields(['movieId', 'title', 'poster_path', 'vote_average', 'release_date', 'addedAt', 'userId']) &&
              data.movieId is number &&
              data.title is string && data.title.size() > 0 &&
-             data.posterPath is string &&
+             (data.poster_path == null || data.poster_path is string) &&
+             (data.vote_average is number || data.vote_average == null) &&
+             (data.release_date is string || data.release_date == null) &&
              data.addedAt is timestamp &&
              data.userId == userId;
     }
@@ -97,6 +99,15 @@ service cloud.firestore {
              data.createdAt is timestamp;
     }
 
+    function isValidReply(data) {
+      return hasOnlyAllowedFields(['userId', 'userName', 'userPhoto', 'comment', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.userName is string && data.userName.size() > 0 &&
+             (data.userPhoto == null || isValidUrl(data.userPhoto)) &&
+             data.comment is string && data.comment.size() > 0 && data.comment.size() <= 1000 &&
+             data.createdAt is timestamp;
+    }
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;
@@ -104,14 +115,19 @@ service cloud.firestore {
 
     // User profiles
     match /users/{userId} {
-      allow read: if isAuthenticated();
+      allow read: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
-      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && 
+                    request.resource.data.createdAt == resource.data.createdAt &&
+                    (request.resource.data.role == resource.data.role || isAdmin());
       
       // Watchlist subcollection
       match /watchlist/{movieId} {
-        allow read: if isOwner(userId);
-        allow create, update: if isOwner(userId) && isValidWatchlistItem(request.resource.data, userId);
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidWatchlistItem(request.resource.data, userId);
+        allow update: if isOwner(userId) && isValidWatchlistItem(request.resource.data, userId) &&
+                      request.resource.data.addedAt == resource.data.addedAt &&
+                      request.resource.data.movieId == resource.data.movieId;
         allow delete: if isOwner(userId);
       }
     }
@@ -120,14 +136,35 @@ service cloud.firestore {
     match /reviews/{reviewId} {
       allow read: if true; // Publicly readable reviews
       allow create: if isAuthenticated() && isValidReview(request.resource.data);
-      allow update: if isAuthenticated() && request.auth.uid == resource.data.userId && isValidReview(request.resource.data);
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.userId && 
+                    isValidReview(request.resource.data) &&
+                    request.resource.data.createdAt == resource.data.createdAt &&
+                    request.resource.data.userId == resource.data.userId &&
+                    request.resource.data.movieId == resource.data.movieId;
       allow delete: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+
+      // Replies subcollection
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if isAuthenticated() && isValidReply(request.resource.data);
+        allow update: if isAuthenticated() && request.auth.uid == resource.data.userId && 
+                      isValidReply(request.resource.data) &&
+                      request.resource.data.createdAt == resource.data.createdAt &&
+                      request.resource.data.userId == resource.data.userId;
+        allow delete: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      }
     }
 
     // Custom Movies (Admin only write)
     match /custom_movies/{movieId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
+    }
+
+    // Admins (Super admin only)
+    match /admins/{adminId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
     }
   }
 }
